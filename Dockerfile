@@ -1,24 +1,26 @@
-# -------- Builder --------
+# ---------- Builder ----------
 FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY . .
 RUN npm run build
 
-# -------- Runner --------
+# ---------- Runner ----------
 FROM node:20-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=8080
 
+# Copy standalone output
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
 EXPOSE 8080
 
-CMD ["node", "server.js"]
+# Explicit path = no ambiguity
+CMD ["node", "./server.js"]
